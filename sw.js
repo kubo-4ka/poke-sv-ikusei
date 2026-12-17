@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever app files change so installed apps pick up the update.
-const VERSION = 'pik-v11';
+const VERSION = 'pik-v12';
 const APP_FILES = [
   './',
   'index.html',

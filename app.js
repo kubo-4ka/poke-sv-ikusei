@@ -174,6 +174,9 @@
     { id: 'orange', label: 'オレンジ', sw: ['#c24e00', '#1b58a3'], bar: '#c24e00' },
     { id: 'grape', label: 'グレープ', sw: ['#34094f', '#4b8a16'], bar: '#34094f' },
     { id: 'star', label: 'スター', sw: ['#17130a', '#f2b705'], bar: '#17130a' },
+    { id: 'kitakami', label: 'キタカミ', sw: ['#1d4a1b', '#b5500c'], bar: '#1d4a1b' },
+    { id: 'blueberry', label: 'ブルーベリー', sw: ['#0a2d6b', '#1f6fd0'], bar: '#0a2d6b' },
+    { id: 'momo', label: 'モモ', sw: ['#b52668', '#3b7d2a'], bar: '#b52668' },
     { id: 'cassiopeia', label: 'カシオペア', sw: ['#a98cf2', '#121019'], bar: '#241c3a' }
   ];
   const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false, addEventListener() {} };

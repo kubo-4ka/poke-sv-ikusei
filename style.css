@@ -48,6 +48,34 @@
   --shadow: 0 1px 2px rgba(60, 40, 0, .08), 0 10px 26px -12px rgba(160, 110, 0, .35);
   color-scheme: light;
 }
+/* 追加コンテンツ『ゼロの秘宝』のテーマ（キタカミ：前編・碧の仮面／ブルーベリー：後編・藍の円盤／モモ：番外編） */
+:root[data-theme="kitakami"] {
+  --bg: #cfe5c6; --bg-deep: #93c47f; --surface: #f9fdf6; --surface-2: #e4f1dc;
+  --ink: #10240f; --ink-soft: #2f4a2a; --muted: #536c4c; --line: #bfdcb2;
+  --accent: #2a6a1e; --accent-ink: #ffffff; --accent-soft: #d6ebcb; --accent-2: #b5500c;
+  --band1: #1d4a1b; --band2: #3a8229; --band-ink: #ffffff;
+  --good: #1f7a57; --bad: #b3262e; --good-soft: #d9f0e3; --bad-soft: #fbe0dd;
+  --shadow: 0 1px 2px rgba(20, 60, 10, .08), 0 10px 26px -12px rgba(20, 80, 10, .35);
+  color-scheme: light;
+}
+:root[data-theme="blueberry"] {
+  --bg: #c8daf2; --bg-deep: #8fb3e6; --surface: #f8fbff; --surface-2: #e2ecfa;
+  --ink: #0b1a33; --ink-soft: #283f66; --muted: #4f6589; --line: #b9cfee;
+  --accent: #1450a8; --accent-ink: #ffffff; --accent-soft: #d5e3f8; --accent-2: #a8560a;
+  --band1: #0a2d6b; --band2: #1f6fd0; --band-ink: #ffffff;
+  --good: #1f7a57; --bad: #b3263a; --good-soft: #dcf1e6; --bad-soft: #fbdfe3;
+  --shadow: 0 1px 2px rgba(10, 30, 80, .08), 0 10px 26px -12px rgba(10, 40, 120, .35);
+  color-scheme: light;
+}
+:root[data-theme="momo"] {
+  --bg: #f8d3df; --bg-deep: #ee9fb9; --surface: #fffafc; --surface-2: #fce5ed;
+  --ink: #2d0d1a; --ink-soft: #5e2640; --muted: #8e5068; --line: #f0bfd0;
+  --accent: #b0185f; --accent-ink: #ffffff; --accent-soft: #fad3e2; --accent-2: #3b7d2a;
+  --band1: #b52668; --band2: #d6457f; --band-ink: #ffffff;
+  --good: #1f7a57; --bad: #b3162e; --good-soft: #dcf1e6; --bad-soft: #fbdfe2;
+  --shadow: 0 1px 2px rgba(90, 10, 40, .08), 0 10px 26px -12px rgba(140, 20, 70, .35);
+  color-scheme: light;
+}
 :root[data-theme="cassiopeia"] {
   --bg: #121019; --bg-deep: #1c1729; --surface: #1c1826; --surface-2: #231e31;
   --ink: #ebe6f5; --ink-soft: #c1b8d6; --muted: #8b83a2; --line: #322b42;
