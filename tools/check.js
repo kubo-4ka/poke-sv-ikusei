@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
 ['data-stats.js', 'data-moves.js', 'data-rules.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx));
-vm.runInContext('this.D = { POKEMON_STATS, MOVES, TYPES, TYPE_CHART, POPULAR_ABILITIES, KNOWLEDGE, DEF_ABILITIES, ATK_ABILITIES, NATURES, DMG_FACTORS, TYPE_MEMO, TRAINING, BATTLE_MOVES, SWAP_MOVES };', ctx);
+vm.runInContext('this.D = { POKEMON_STATS, MOVES, TYPES, TYPE_CHART, POPULAR_ABILITIES, KNOWLEDGE, DEF_ABILITIES, ATK_ABILITIES, NATURES, DMG_FACTORS, TYPE_MEMO, TRAINING, RAID_TRAINING, TRAIN_STEPS, BATTLE_MOVES, SWAP_MOVES };', ctx);
 const D = ctx.D;
 let bad = 0;
 const ng = (msg) => { bad++; console.log('NG', msg); };
@@ -38,7 +38,11 @@ named.forEach((n) => { if (!mon[n]) ng(`ポケモン ${n} がいない`); });
 const moves = new Set(D.MOVES.map((m) => m[0]));
 ['ハイパーボイス', 'はかいこうせん', 'スピードスター', 'すてみタックル', 'じしん', '10まんばりき', 'じだんだ', 'フリーズドライ', 'フライングプレス', 'テラバースト', 'ウェザーボール', 'レイジングブル', 'でんじは', 'おにび', 'どくどく', 'やどりぎのタネ', 'キノコのほうし', 'ねむりごな']
   .forEach((m) => { if (!moves.has(m)) ng(`技 ${m} がない`); });
-D.TRAINING.forEach((t) => {
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+D.TRAINING.concat(D.RAID_TRAINING).forEach((t) => {
+  if (t.itemLink && !html.includes(`id="${t.itemLink[0]}"`)) ng(`TRAINING: ${t.mon} のリンク先 ${t.itemLink[0]} がない`);
+  if (!t.steps || t.steps.length !== D.TRAIN_STEPS.length) ng(`TRAINING: ${t.mon} の判断例（steps）が ${D.TRAIN_STEPS.length} 個でない`);
+  if (!D.NATURES.some((n) => n[0] === t.nat)) ng(`TRAINING: せいかく ${t.nat} がない`);
   if (!mon[t.mon]) return ng(`TRAINING: ${t.mon} がいない`);
   const a = t.ab.replace(/（.*/, '');
   if (!t.ab.includes('めん') && !abOf(t.mon).includes(a)) ng(`TRAINING: ${t.mon} は ${a} を持たない`);

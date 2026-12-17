@@ -53,6 +53,28 @@
     <main>
       <!-- ===== Learn ===== -->
       <section class="view prose" id="view-learn" aria-label="まなぶ">
+        <details class="ck" id="l-check">
+          <summary><span class="ck-head"><h2>育成チェックリスト</h2><span class="ck-count" id="ckCount" aria-live="polite"></span></span>
+          <span class="ck-bar" aria-hidden="true"><span id="ckBar"></span></span></summary>
+          <ol class="ck-list" id="ckList">
+            <li><label><input type="checkbox" data-ck="plan"><span class="ck-no">0</span><span class="ck-t"><b>育てたいポケモンを決めて、捕まえる</b><small>役割（アタッカー・耐久など）、対戦用かレイド用か、色違いにこだわるか</small></span></label><span class="ck-links"><a href="#l-plan">育て方の決め方</a></span></li>
+            <li><label><input type="checkbox" data-ck="ev"><span class="ck-no">1</span><span class="ck-t"><b>努力値を振り切る</b><small>1つ252・合計510まで。旅で育てたポケモンは、先にいらない分を減らす</small></span></label><span class="ck-links"><a href="#l-ev">努力値</a></span></li>
+            <li><label><input type="checkbox" data-ck="level"><span class="ck-no">2</span><span class="ck-t"><b>レベルを100にする</b><small>けいけんアメなら努力値が変わらない</small></span></label><span class="ck-links"><a href="#l-level">レベル上げ</a></span></li>
+            <li><label><input type="checkbox" data-ck="mint"><span class="ck-no">3</span><span class="ck-t"><b>ミントでせいかくの補正を合わせる</b><small>伸ばしたい能力を1.1倍、使わない能力を0.9倍に</small></span></label><span class="ck-links"><a href="#l-nature">せいかくとミント</a></span></li>
+            <li><label><input type="checkbox" data-ck="crown"><span class="ck-no">4</span><span class="ck-t"><b>おうかんで個体値をきたえる</b><small>レベル50以上なら「すごいとっくん」ができる</small></span></label><span class="ck-links"><a href="#l-iv">個体値</a></span></li>
+            <li><label><input type="checkbox" data-ck="moves"><span class="ck-no">5</span><span class="ck-t"><b>技をそろえる</b><small>わざマシン・思い出す・ものまねハーブ（タマゴ技）</small></span></label><span class="ck-links"><a href="#l-moveset">技のそろえ方</a><a href="#l-category">物理と特殊</a></span></li>
+            <li><label><input type="checkbox" data-ck="pp"><span class="ck-no">6</span><span class="ck-t"><b>ポイントアップで技のPPを増やす</b><small>1つの技に3回まで。最大で1.6倍</small></span></label><span class="ck-links"><a href="#l-moveset">PPの増やし方</a></span></li>
+            <li><label><input type="checkbox" data-ck="ability"><span class="ck-no">7</span><span class="ck-t"><b>（必要なら）とくせいを変える</b><small>とくせいパッチ・とくせいカプセル</small></span></label><span class="ck-links"><a href="#l-ability">とくせい</a></span></li>
+            <li><label><input type="checkbox" data-ck="item"><span class="ck-no">8</span><span class="ck-t"><b>戦術に合ったもちものを持たせる</b><small>役割と技が決まってから選ぶ</small></span></label><span class="ck-links"><a href="#l-item">もちもの</a></span></li>
+          </ol>
+          <p class="hint">順番は基本的に自由です。ただし、バトルでレベルを上げると努力値もたまるので、<b>努力値はレベルより先</b>に済ませるのが確実です。</p>
+          <div class="ck-example">
+            <p><b>完成するとこうなる：育成の例</b>どのポケモンにも、このチェックリストの順に「どう考えて決めたか」の判断例を付けています。</p>
+            <span class="ck-links"><a href="#l-train-vs">対人戦用の例</a><a href="#l-train-raid">ソロレイド用の例</a></span>
+          </div>
+          <div class="row ck-foot"><button class="text-btn" id="ckReset" type="button">チェックをすべて外す（次のポケモンへ）</button></div>
+        </details>
+
         <p class="lead">ポケモンの強さを決める数字（種族値・個体値・努力値・せいかく）と、ダメージの倍率・タイプ相性を、ざっくり説明します。厳密な計算はしなくて大丈夫。「どのくらい違うのか」をつかむのが目的です。</p>
         <nav class="toc" id="learnToc" aria-label="目次"></nav>
         <div class="row lib-fold"><button class="text-btn" id="learnOpen" type="button">すべて開く</button><button class="text-btn" id="learnClose" type="button">すべて閉じる</button></div>
@@ -77,6 +99,53 @@
         <details class="lsec" id="l-calc"><summary><h2>動かしてみる：能力の計算機</h2></summary><div class="lsec-body">
           <p>ポケモンと能力を選んで、個体値・努力値・せいかくを動かすと、レベル50の能力（実数値）がどう変わるか見られます。</p>
           <div class="calc" id="calc"></div>
+        </div></details>
+
+        <details class="lsec" id="l-plan"><summary><h2>育て方を決める：役割・目的・捕まえ方</h2></summary><div class="lsec-body">
+          <p>努力値・せいかく・技・もちものは、どれも「何をさせたいか」で決まります。アイテムを使う前に、ここを決めておくとむだがありません。</p>
+          <h3>1. どこで使う？</h3>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>目的</th><th>考えること</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">通信対戦</td><td>レベル50にそろえて戦うので、レベルは50あれば足りる。使えるポケモンは時期で変わる（<a href="#l-rule">通信対戦のルール</a>）。2対2なら考え方も変わる（<a href="#l-double">ダブルバトル</a>）</td></tr>
+              <tr><td class="nm">テラレイド</td><td>レベル補正がなく、★6のボスは捕まえたときのレベル（75）より強いとされるので、★6以上に行くなら<b>レベル100</b>まで上げたい。ボスに弱点をつけるタイプ、自分の能力を上げる技、HPを吸う技があると安定する（<a href="#l-raid">テラレイドバトル</a>）</td></tr>
+              <tr><td class="nm">ストーリー・図鑑</td><td>細かい育成はしなくても進める。好きなポケモンで大丈夫</td></tr>
+            </tbody>
+          </table></div>
+          <h3>2. 役割を決める</h3>
+          <p>種族値を見て、高い能力を生かすのが基本です。「種族値」タブで確かめられます。</p>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>役割</th><th>伸ばす能力の例</th><th>せいかくの例</th><th>もちものの例</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">物理アタッカー</td><td>こうげき・すばやさ</td><td>いじっぱり・ようき</td><td>こだわりハチマキ・いのちのたま</td></tr>
+              <tr><td class="nm">特殊アタッカー</td><td>とくこう・すばやさ</td><td>ひかえめ・おくびょう</td><td>こだわりメガネ・いのちのたま</td></tr>
+              <tr><td class="nm">物理に強い耐久</td><td>HP・ぼうぎょ</td><td>わんぱく・ずぶとい</td><td>たべのこし・ゴツゴツメット</td></tr>
+              <tr><td class="nm">特殊に強い耐久</td><td>HP・とくぼう</td><td>しんちょう・おだやか</td><td>たべのこし</td></tr>
+              <tr><td class="nm">サポート</td><td>HPと、ぼうぎょ・とくぼう・すばやさのどれか</td><td>使う技に合わせる</td><td>きあいのタスキ・オボンのみ</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">具体的なポケモンでの考え方は「<a href="#l-train">育成の例</a>」の章にあります。</p>
+          <h3>3. 捕まえるときに見るところ</h3>
+          <p>せいかく・個体値・とくせいは、あとからアイテムで直せます。<b>最初から理想の1匹を探さなくても大丈夫</b>です。</p>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>見るところ</th><th>あとから変えられる？</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">せいかく</td><td>補正はミントで変えられる（<a href="#l-nature">せいかくとミント</a>）</td></tr>
+              <tr><td class="nm">個体値</td><td>おうかんで31相当に上げられる。<b>下げることはできない</b>ので、すばやさ0などが欲しいときだけ厳選する（<a href="#l-iv">個体値</a>）</td></tr>
+              <tr><td class="nm">とくせい</td><td>パッチ・カプセルで変えられる（<a href="#l-ability">とくせい</a>）</td></tr>
+              <tr><td class="nm">テラスタイプ</td><td>チャンプルタウンの「宝食堂」で、変えたいタイプのテラピースを50個使うと変えられる（チャンプルジムに勝ったあと）</td></tr>
+              <tr><td class="nm">色違い</td><td><b>変えられない</b>。こだわるなら、捕まえる段階で厳選する</td></tr>
+            </tbody>
+          </table></div>
+          <h3>4. 色違いにこだわるなら</h3>
+          <p>色違いは見た目だけの違いで、強さは同じです。ふつうに出会う確率は <b>1/4096</b> で、次の方法で上げられます。</p>
+          <ul>
+            <li><b>大量発生</b>：同じポケモンが集まっている場所で倒し続けると、確率が上がる（60匹倒すと最大）</li>
+            <li><b>かがやきパワー</b>：サンドイッチの効果。そのタイプの色違いが出やすくなる（タマゴとテラレイドには効かない）</li>
+            <li><b>ひかるおまもり</b>：パルデア図鑑を完成させるともらえる。大量発生・かがやきパワーLv3と合わせると約 <b>1/512</b></li>
+            <li><b>国際孵化</b>：違う言語のゲームで生まれたポケモンを親にしてタマゴを作る。ひかるおまもりと合わせると約 <b>1/512</b></li>
+          </ul>
+          <p class="hint">SVのフィールドでは、色違いが出ても音や光では知らせてくれません。連れ歩きの「レッツゴー」は色違いに攻撃しないので、見分けに使えます。</p>
         </div></details>
 
         <details class="lsec" id="l-base"><summary><h2>種族値：種類ごとの基準</h2></summary><div class="lsec-body">
@@ -173,6 +242,51 @@
             </tbody>
           </table></div>
           <p class="hint">よくある振り方は「攻撃に使う能力とすばやさに252ずつ、残り4をHP」。レベル50では努力値8で実数値が1上がる（最初だけ4）ので、252は「4＋8×31」でむだのない数です。</p>
+          <h3>バトルで振る：相手を選ぶ</h3>
+          <p>お金をかけずに振るなら、<b>伸ばしたい能力のパワー系</b>を持たせて、<b>その能力の努力値がもらえるポケモン</b>だけを倒します。1匹で 1＋8＝9 なので、<b>28匹</b>で252になります。</p>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>能力</th><th>倒す相手の例（努力値＋1）</th><th>持たせるもの</th></tr></thead>
+            <tbody>
+              <tr><td>HP</td><td>グルトン</td><td>パワーウエイト</td></tr>
+              <tr><td>こうげき</td><td>ヤングース・コリンク</td><td>パワーリスト</td></tr>
+              <tr><td>ぼうぎょ</td><td>タマンチュラ・コフキムシ</td><td>パワーベルト</td></tr>
+              <tr><td>とくこう</td><td>デルビル・メリープ</td><td>パワーレンズ</td></tr>
+              <tr><td>とくぼう</td><td>ハネッコ</td><td>パワーバンド</td></tr>
+              <tr><td>すばやさ</td><td>ヤヤコマ・ブイゼル</td><td>パワーアンクル</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li>努力値は、戦いに出ていない<b>手持ちのポケモンにも入る</b>。育て終わっていないポケモンを一緒に連れていると、いらない努力値がたまるので注意</li>
+            <li>連れ歩きの「レッツゴー」で倒しても、努力値は入らない。自分で戦って倒す</li>
+            <li>レベル100になってからでも、努力値は増やせる</li>
+          </ul>
+          <h3>旅で育てたポケモンを振りなおす</h3>
+          <p>ストーリーを一緒に旅したポケモンは、いろいろな相手を倒しているので、努力値が全体にばらけています。合計510の枠が埋まっていると、伸ばしたい能力に入りません。</p>
+          <ol class="worked-steps">
+            <li><b>いまの振り方を見る</b>：ステータス画面の能力のグラフで確かめる</li>
+            <li><b>いらない能力を減らす</b>：きのみを1個で−10ずつ。まっさらもちがあれば、一度に全部0にできる</li>
+            <li><b>伸ばしたい能力に入れる</b>：えいようドリンクなら、0から252まで26本（最後の1本は＋2だけ入る）</li>
+          </ol>
+        </div></details>
+
+        <details class="lsec" id="l-level"><summary><h2>レベル上げ：50と100の使い分け</h2></summary><div class="lsec-body">
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>レベル</th><th>できること</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">50</td><td>すごいとっくん（おうかん）ができる。通信対戦はレベル50にそろえるので、これで足りる</td></tr>
+              <tr><td class="nm">100</td><td>レベル補正のないテラレイドで、能力を最大まで生かせる</td></tr>
+            </tbody>
+          </table></div>
+          <h3>上げ方と、努力値への影響</h3>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>方法</th><th>努力値</th><th>ポイント</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">けいけんアメ</td><td><b>変わらない</b></td><td>テラレイドの報酬でたくさん手に入る。いちばん手軽</td></tr>
+              <tr><td class="nm">ふしぎなアメ</td><td><b>変わらない</b></td><td>1個で1レベル。必要な経験値が多い、高いレベルで使うとお得</td></tr>
+              <tr><td class="nm">バトル</td><td>相手に応じて<b>増える</b></td><td>先に努力値を510まで振り切っておけば、それ以上は増えないので安心</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">努力値を振る前にバトルでレベルを上げてしまっても、きのみなどで減らして振りなおせます（「<a href="#l-ev">努力値</a>」の章）。</p>
         </div></details>
 
         <details class="lsec" id="l-nature"><summary><h2>せいかくとミント</h2></summary><div class="lsec-body">
@@ -180,6 +294,43 @@
           <p><b>ミント</b>を食べさせると、能力の補正だけがそのミントのせいかくと同じになります（せいかくの名前の表示は変わりません）。SVではラッキーズで買えるようになるほか、テラレイドバトルの報酬でも手に入ります。</p>
           <div class="nat-scroll"><div class="nat-grid" id="natureGrid"></div></div>
           <p class="hint">よく使われるのは、物理アタッカーなら いじっぱり（こうげき↑とくこう↓）・ようき（すばやさ↑とくこう↓）、特殊アタッカーなら ひかえめ（とくこう↑こうげき↓）・おくびょう（すばやさ↑こうげき↓）。使わない方の攻撃の能力を下げるのが定番です。</p>
+        </div></details>
+
+        <details class="lsec" id="l-moveset"><summary><h2>技のそろえ方とPP</h2></summary><div class="lsec-body">
+          <p>技は4つまで。アタッカーなら「タイプ一致の技」を軸に、一致技が効きにくい相手に当てる別タイプの技や、能力を上げる技・まもる などを足していきます。使う能力に合った分類（物理・特殊）を選ぶのも大事です（<a href="#l-category">技の分類</a>）。</p>
+          <h3>覚えさせる方法</h3>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>方法</th><th>やり方</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">レベルアップ・思い出す</td><td>ステータス画面の技のページで「技を思い出す」。覚えられるレベルを過ぎた技や、一度忘れた技を、いつでも無料で覚えなおせる</td></tr>
+              <tr><td class="nm">わざマシン</td><td>使うとなくなる。ポケモンセンターの「わざマシンマシン」で、LPとポケモンのおとしものを使って作れる</td></tr>
+              <tr><td class="nm">ものまねハーブ</td><td>レベルアップでもわざマシンでも覚えない「タマゴ技」を、ほかのポケモンから教わる（下の手順）</td></tr>
+            </tbody>
+          </table></div>
+          <h3>ものまねハーブで「タマゴ技」を覚えさせる</h3>
+          <p><b>タマゴ技</b>は、もともとはタマゴから生まれるときに親から受け継ぐ技のことです。SVでは<b>ものまねハーブ</b>を使うと、<b>タマゴを作らなくても</b>、いま育てているポケモンに覚えさせられます。</p>
+          <div class="worked">
+            <p class="worked-head">例：ハラバリーに パラボラチャージ を覚えさせる</p>
+            <ol class="worked-steps">
+              <li><b>ものまねハーブを買う</b>：カラフシティのデリバードポーチで買える</li>
+              <li><b>技を覚えているポケモンを用意する</b>：例えば、レベル25くらいのデデンネ。性別やタマゴグループが違っていてもよい</li>
+              <li><b>覚えさせたいポケモンの技に空きを作る</b>：ハラバリーの技を1つ忘れさせて、3つ以下にする</li>
+              <li><b>ハラバリーに、ものまねハーブを持たせる</b></li>
+              <li><b>2匹を手持ちに入れて、ピクニックを開く</b>：すぐに覚えるので、開いたら終わってよい</li>
+            </ol>
+            <p class="hint">覚えられるのは、そのポケモンの「タマゴ技」に入っている技だけです（進化前のタマゴ技も覚えられます）。ハラバリーの使い方は「<a href="#l-train-raid">ソロレイド用の例</a>」にあります。</p>
+          </div>
+          <h3>PP（技を使える回数）を増やす</h3>
+          <div class="numrow">
+            <div class="num"><b>＋20%</b><span>ポイントアップ1個（もとのPPに対して）</span></div>
+            <div class="num"><b>1.6倍</b><span>3個使ったとき（これが上限）</span></div>
+          </div>
+          <ul>
+            <li><b>ポイントアップ</b>：選んだ技1つのPPを増やす。4つの技をすべて最大にするなら12個。本編クリア後に、ラッキーズで買える</li>
+            <li><b>ポイントマックス</b>：1個で、技1つのPPを最大まで増やす</li>
+            <li>もとのPPが5の技（ハイドロポンプ など）は <b>5 → 8</b>、10の技は <b>10 → 16</b></li>
+          </ul>
+          <p class="hint">PPを増やした技を忘れさせると、増やした分もなくなります。<b>技を決めてから</b>使いましょう。数が足りないときは、PPが少ない技や、長い戦いで何度も使う技（まもる・回復技 など）からがおすすめです。</p>
         </div></details>
 
         <details class="lsec" id="l-dmg"><summary><h2>ダメージの倍率</h2></summary><div class="lsec-body">
@@ -386,11 +537,63 @@
 
         <details class="lsec" id="l-item"><summary><h2>対戦でよく見るもちもの</h2></summary><div class="lsec-body">
           <div id="itemList"></div>
+          <h3 id="l-metronome">メトロノーム：何発目で、どれだけ強くなる？</h3>
+          <p>同じ技を続けて使うと、2回目から威力が0.2倍ずつ上がり、<b>6回目で最大の2倍</b>になります。下の表は、1回目に100ダメージを与える技で考えた例です。パラボラチャージのように半分を吸う技なら、回復量もダメージと同じ割合で、50から100まで増えます。</p>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>回数</th><th class="n">倍率</th><th class="n">ダメージ</th><th class="n">合計</th><th class="n">いのちのたま<br>の合計</th></tr></thead>
+            <tbody>
+              <tr><td>1回目</td><td class="n"><b>1.0倍</b></td><td class="n">100</td><td class="n">1.0</td><td class="n">1.3</td></tr>
+              <tr><td>2回目</td><td class="n"><b>1.2倍</b></td><td class="n">120</td><td class="n">2.2</td><td class="n">2.6</td></tr>
+              <tr><td>3回目</td><td class="n"><b>1.4倍</b></td><td class="n">140</td><td class="n">3.6</td><td class="n">3.9</td></tr>
+              <tr><td>4回目</td><td class="n"><b>1.6倍</b></td><td class="n">160</td><td class="n">5.2</td><td class="n">5.2</td></tr>
+              <tr><td>5回目</td><td class="n"><b>1.8倍</b></td><td class="n">180</td><td class="n">7.0</td><td class="n">6.5</td></tr>
+              <tr><td>6回目以降</td><td class="n"><b>2.0倍</b></td><td class="n">200</td><td class="n">9.0</td><td class="n">7.8</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li>「合計」は、1回目のダメージを1としたときの足し算（いちばん下の行は6回目の時点）。いのちのたま は、いつも1.3倍で計算。<b>4回で いのちのたま と並び、5回目からは上回る</b>（いのちのたまのようにHPも減らない）</li>
+            <li><b>別の技を使うと、1回目（1倍）に戻る</b>。途中でアシッドボムや回復技をはさむと数えなおしになるので、準備を済ませてから同じ技を続ける</li>
+            <li>1〜3回で決着がつくことの多い対人戦より、何回も攻撃するレイド向き</li>
+          </ul>
+          <p class="hint">倍率は、ポケモンWikiなどにまとめられている検証の値です（ゲームの中では4096分の1きざみの数で計算しているので、実際はごくわずかにずれます）。ダメージにはほかに、85〜100%の乱数のばらつきもあります。</p>
         </div></details>
 
-        <details class="lsec" id="l-train"><summary><h2>育成の例：対戦でよく見るポケモン</h2></summary><div class="lsec-body">
+        <details class="lsec" id="l-train"><summary><h2>育成の例：対人戦用とソロレイド用</h2></summary><div class="lsec-body">
           <p>種族値・とくせい・技・もちものから、「なぜこう育てるのか」を考えた例です。あくまで一例で、レギュレーションや流行、パーティの組み方で答えは変わります。</p>
+          <p>それぞれの「<b>チェックリスト順の判断例</b>」を開くと、<a href="#l-check">育成チェックリスト</a>の0〜8を、どう考えて決めたかが見られます。</p>
+          <p class="link-row"><a href="#l-train-vs">対人戦用の例</a>　<a href="#l-train-raid">ソロレイド用の例</a></p>
+          <h3 id="l-train-vs">対人戦用：対戦でよく見るポケモン</h3>
           <div id="trainList"></div>
+          <h3 id="l-train-raid">ソロレイド用：積み上げと生存重視（考え方の一例）</h3>
+          <p>ひとりで★6などに挑むときの、<b>基本の考え方の一例</b>です。対人戦とは、強い育て方が変わります。</p>
+          <div class="notice raid-note">
+            <b>あくまで一例です。最適な答えは、相手のポケモンごとに違います</b>
+            <p>例えば★6のメタモンは、こちらのポケモンに「へんしん」してきます。そこで、タマゴからかえしたばかりの弱いポケモンの攻撃技を忘れさせて出し、弱い姿にへんしんさせるのが有効だとされています。「強く育てる」とは正反対の答えです。まずは下の考え方を基本にして、相手に合わせて変えてみてください。</p>
+          </div>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th></th><th>対人戦</th><th>ソロレイド</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">相手のHP</td><td>ふつう。1〜2発で倒すことも多い</td><td>とても多い（★6で約25倍とされる）。何ターンも攻撃し続ける</td></tr>
+              <tr><td class="nm">大事なこと</td><td>先に動いて、先に倒す</td><td><b>倒れずに、能力を積み上げる</b></td></tr>
+              <tr><td class="nm">努力値</td><td>攻撃する能力とすばやさ が多い</td><td>攻撃する能力と<b>HP</b></td></tr>
+              <tr><td class="nm">技</td><td>いろいろな相手に当たる攻撃技</td><td><b>能力を変える技</b>＋<b>HPを吸う技</b></td></tr>
+            </tbody>
+          </table></div>
+          <div class="notice raid-note">
+            <b>前提：相性が合わないと、ソロではほぼ勝てません</b>
+            <p>主力の技がいまひとつ（1/2倍）だと、ばつぐん（2倍）のときに比べて、ダメージは1/4。HPを吸う技は<strong>回復量も1/4</strong>になり、耐えられなくなります。1匹で全部のレイドに勝つのは無理なので、ボスの<strong>テラスタイプ</strong>と<strong>使ってくる技</strong>を見て、合うポケモンを選びましょう。</p>
+          </div>
+          <div class="notice raid-note">
+            <b>ヒント：HPを吸う技がないときは、別の生き残り方を考える</b>
+            <ul>
+              <li><strong>かいがらのすず</strong>：与えたダメージの1/8を回復。攻撃しながら回復できるので、火力の高いポケモンほど合う</li>
+              <li><strong>回復技</strong>：じこさいせい・なまける・はねやすめ など。最大HPの半分を回復する。そのターンは攻撃できない</li>
+              <li><strong>おうえん</strong>：「いやしのおうえん」で味方全体を回復。技の枠を使わないが、使える回数に限りがある</li>
+              <li><strong>受けるダメージを減らす</strong>：リフレクター・ひかりのかべ、ひやみず（相手のこうげきを下げる）など。回復量が少なくても耐えやすくなる</li>
+            </ul>
+          </div>
+          <p class="hint">バリアや能力のリセットなど、レイドのしくみは「<a href="#l-raid">テラレイドバトル</a>」の章にあります。</p>
+          <div id="raidTrainList"></div>
         </div></details>
 
         <details class="lsec" id="l-double"><summary><h2>ダブルバトル：視点が変わる技とルール</h2></summary><div class="lsec-body">
@@ -402,6 +605,7 @@
 
         <details class="lsec" id="l-raid"><summary><h2>テラレイドバトル：ふつうのバトルと違うところ</h2></summary><div class="lsec-body">
           <p>「HPがやたら多い」「いやなおとが効かない」「いきなり何回も動く」「バリアで固い」──テラレイドは、ふつうのバトルと別のルールで動いています。数値は解析・攻略情報をもとにした目安で、イベントによって違います。</p>
+          <p class="link-row"><a href="#l-train-raid">ソロレイド用の育成の例を見る →</a></p>
           <div id="raidHp"></div>
           <div id="raidCalc"></div>
           <div id="raidNotes"></div>

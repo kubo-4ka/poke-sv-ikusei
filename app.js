@@ -232,12 +232,67 @@
     if (view === 'dmg') renderDmg();
     window.scrollTo(0, 0);
   }
-  $$('.nav-item').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  /* ---------- 戻る・進む ----------
+   * 画面や章の移動ごとに履歴を1つ積む。history.state =
+   *   { view, sec: 章の id, play: クイズ中か, y: スクロール位置, open: 開いている章の id }
+   * y と open は、その場所を離れる前に書きこんでおき、戻ったときに復元する。
+   */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const VIEW_OF = (hash) => {
+    const id = hash.replace(/^#/, '');
+    if (VIEWS.includes(id)) return { view: id };
+    const sec = id.startsWith('l-') && document.getElementById(id);
+    return sec ? { view: 'learn', sec: id } : null;
+  };
+  const FOLDS = '#l-check, #view-learn details.lsec'; // 開閉を覚えておくもの
+  let placeTimer = 0;
+  function savePlace() {
+    clearTimeout(placeTimer);
+    const open = current === 'learn' ? $$(FOLDS).filter((d) => d.open).map((d) => d.id) : undefined;
+    history.replaceState(Object.assign({}, history.state, { view: current, y: window.scrollY, open }), '');
+  }
+  const savePlaceSoon = () => { clearTimeout(placeTimer); placeTimer = setTimeout(savePlace, 200); };
+  window.addEventListener('scroll', savePlaceSoon, { passive: true });
+  $('#view-learn').addEventListener('toggle', savePlaceSoon, true);
+
+  function jumpTo(id, behavior) {
+    const t = document.getElementById(id);
+    if (!t) return;
+    const fold = t.closest(FOLDS); // 章の中の見出しへ飛ぶときも、章を開く
+    if (fold) fold.open = true;
+    t.scrollIntoView({ behavior, block: 'start' });
+  }
+  function go(view, sec) {
+    const from = history.state || {};
+    const same = view === current && !from.play;
+    if (!same || (from.sec || '') !== (sec || '')) {
+      savePlace();
+      history.pushState({ view, sec }, '', '#' + (sec || view));
+    }
+    if (!same || !sec) show(view);
+    if (sec) jumpTo(sec, same ? 'smooth' : 'auto');
+  }
+  function restore(st) {
+    clearTimeout(placeTimer);
+    if (quiz && !st.play) stopQuiz();
+    show(st.view);
+    if (st.view === 'learn' && st.open) $$(FOLDS).forEach((d) => { d.open = st.open.includes(d.id); });
+    if (st.y != null) window.scrollTo(0, st.y);
+    else if (st.sec) jumpTo(st.sec, 'auto');
+  }
+  window.addEventListener('popstate', (ev) => {
+    // state がないのは、URL の # を直接書きかえたとき
+    const st = ev.state && VIEWS.includes(ev.state.view) ? ev.state : VIEW_OF(location.hash) || { view: current };
+    if (st !== ev.state) history.replaceState(st, '');
+    restore(st);
+  });
+  $$('.nav-item').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
 
   function renderSpoilBar() {
     $('#spoilBar').innerHTML = `<span>🔒 ネタバレ範囲：<b>${esc(SPOILERS[spoil()].label)}まで</b></span><button class="text-btn" type="button" id="spoilChange">変える</button>`;
     $('#spoilChange').addEventListener('click', () => {
-      show('settings');
+      go('settings');
       const p = $('#spoilPanel');
       p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
     });
@@ -1344,6 +1399,10 @@
   }
 
   function startQuiz(mode) {
+    if (!(history.state && history.state.play)) {
+      savePlace();
+      history.pushState({ view: 'quiz', play: true }, '', '#quiz');
+    }
     quiz = { mode, level: settings.level, total: +settings.count, i: 0, score: 0, log: [], used: new Set(), titles: new Set(), q: null };
     document.body.classList.add('playing');
     $('#quizSetup').hidden = true; $('#quizResult').hidden = true; $('#quizPlay').hidden = false;
@@ -1354,6 +1413,11 @@
     document.body.classList.remove('playing');
     $('#quizPlay').hidden = true; $('#quizResult').hidden = true; $('#quizSetup').hidden = false;
     renderToday();
+  }
+  // ボタンや Esc でやめるとき。履歴もクイズを始める前に戻す
+  function quitQuiz() {
+    stopQuiz();
+    if (history.state && history.state.play) history.back();
   }
   function nextQuestion() {
     if (quiz.i >= quiz.total) return finishQuiz();
@@ -1403,10 +1467,10 @@
     else $('#explain').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   $('#nextBtn').addEventListener('click', () => nextQuestion());
-  $('#quitBtn').addEventListener('click', () => stopQuiz());
+  $('#quitBtn').addEventListener('click', () => quitQuiz());
   document.addEventListener('keydown', (ev) => {
     if (!quiz || $('#quizPlay').hidden) return;
-    if (ev.key === 'Escape') return stopQuiz();
+    if (ev.key === 'Escape') return quitQuiz();
     if (ev.key === 'Enter' && !$('#nextBtn').hidden) { ev.preventDefault(); return nextQuestion(); }
     const n = +ev.key;
     if (n >= 1 && n <= 9 && quiz.q && !quiz.q.answered && quiz.q.choices[n - 1]) quiz.q.choices[n - 1].btn.click();
@@ -1427,7 +1491,7 @@
     window.scrollTo(0, 0);
   }
   $('#againBtn').addEventListener('click', () => startQuiz(quiz.mode));
-  $('#backBtn').addEventListener('click', () => stopQuiz());
+  $('#backBtn').addEventListener('click', () => quitQuiz());
 
   /* ================= まなぶ ================= */
   function renderLearn() {
@@ -1456,20 +1520,39 @@
     renderRaid();
     renderRules();
   }
-  $('#learnToc').addEventListener('click', (ev) => {
-    const a = ev.target.closest('a');
-    if (!a) return;
+  // 章へのリンク（目次・チェックリスト・説明の中）
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[href^="#l-"]');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
-    const t = $(a.getAttribute('href'));
-    if (!t) return;
-    t.open = true;
-    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    go('learn', a.getAttribute('href').slice(1));
   });
+
+  /* ---------- 育成チェックリスト ---------- */
+  const ckBoxes = $$('#ckList [data-ck]');
+  function drawChecklist() {
+    const n = ckBoxes.filter((b) => b.checked).length;
+    $('#ckCount').textContent = n === ckBoxes.length ? '育成完了！' : `${n} / ${ckBoxes.length}`;
+    $('#ckBar').style.width = (100 * n) / ckBoxes.length + '%';
+    $('#ckReset').disabled = !n;
+  }
+  function saveChecklist() {
+    store.set('checklist', ckBoxes.filter((b) => b.checked).map((b) => b.dataset.ck));
+    drawChecklist();
+  }
+  const ckSaved = store.get('checklist', []);
+  ckBoxes.forEach((b) => { b.checked = Array.isArray(ckSaved) && ckSaved.includes(b.dataset.ck); b.addEventListener('change', saveChecklist); });
+  $('#ckReset').addEventListener('click', () => {
+    if (!confirm('チェックをすべて外します。よろしいですか？')) return;
+    ckBoxes.forEach((b) => { b.checked = false; });
+    saveChecklist();
+  });
+  drawChecklist();
   $('#learnOpen').addEventListener('click', () => $$('#view-learn details.lsec').forEach((d) => { d.open = true; }));
   $('#learnClose').addEventListener('click', () => $$('#view-learn details.lsec').forEach((d) => { d.open = false; }));
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-goto]');
-    if (b) show(b.dataset.goto);
+    if (b) go(b.dataset.goto);
   });
 
   const calcState = { mon: 'マスカーニャ', s: 5, iv: 31, ev: 252, nat: 1, lv: 50 };
@@ -1806,15 +1889,18 @@
   }
 
   /* ---------- 育成の例 ---------- */
-  function renderTraining() {
-    const list = TRAINING.filter((t) => MON[t.mon] && MON[t.mon].sp <= spoil());
-    const hidden = TRAINING.length - list.length;
-    $('#trainList').innerHTML = list.map((t) => {
-      const m = MON[t.mon];
-      const nat = NATURES.find((n) => n[0] === t.nat);
-      const abPlain = t.ab.replace(/（.*/, '');
-      const abTxt = t.ab.includes('（') ? t.ab : abName(m, abPlain);
-      return `<div class="train">
+  // 技の分類と威力（威力が決まっていない技は分類だけ）
+  const catTag = (name) => {
+    const m = MV.find((x) => x.ja === name);
+    if (!m) return '';
+    const cls = { 物理: 'phy', 特殊: 'spe', 変化: 'sta' }[m.cat];
+    return `<span class="cat-tag ${cls}">${m.cat}${m.pw > 1 ? ' ' + m.pw : ''}</span>`;
+  };
+  function trainCard(t) {
+    const m = MON[t.mon];
+    const nat = NATURES.find((n) => n[0] === t.nat);
+    const abTxt = t.ab.includes('（') ? t.ab : abName(m, t.ab);
+    return `<div class="train">
         <div class="train-head"><b>${esc(m.ja)}</b>${m.ty.map(typeTag).join('')}${kindBadge(m)}<span class="train-role">${esc(t.role)}</span></div>
         <div class="train-body">
           <div>${sbars(m)}</div>
@@ -1822,14 +1908,26 @@
             <dt>とくせい</dt><dd>${esc(abTxt)}</dd>
             <dt>せいかく</dt><dd>${esc(t.nat)}（${esc(natText(nat))}）</dd>
             <dt>努力値</dt><dd>${esc(t.ev)}</dd>
-            <dt>もちもの</dt><dd>${esc(t.item)}</dd>
+            <dt>もちもの</dt><dd>${esc(t.item)}${t.itemLink ? `<a class="item-link" href="#${t.itemLink[0]}">${esc(t.itemLink[1])}</a>` : ''}</dd>
             <dt>テラスタイプ</dt><dd>${typeTag(t.tera)}</dd>
           </dl>
         </div>
-        <ul class="train-moves">${t.moves.map(([n, r]) => `<li><b>${esc(n)}</b>${moveTag(n)}<span>${esc(r)}</span></li>`).join('')}</ul>
+        <ul class="train-moves">${t.moves.map(([n, r]) => `<li><b>${esc(n)}</b>${moveTag(n)}${catTag(n)}<span class="r">${esc(r)}</span></li>`).join('')}</ul>
+        ${t.point ? `<div class="train-point"><b>${esc(t.point[0])}</b><p>${esc(t.point[1])}</p></div>` : ''}
+        ${t.good ? `<dl class="train-match"><dt class="ok">合う相手</dt><dd>${esc(t.good)}</dd><dt class="ng">合わない相手</dt><dd>${esc(t.bad)}</dd></dl>` : ''}
+        ${t.flow ? `<p class="train-flow-h">戦い方の流れ</p><ol class="worked-steps train-flow">${t.flow.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
         <p class="train-why">${esc(t.why)}</p>
+        <details class="train-steps"><summary>チェックリスト順の判断例</summary>
+          <ol>${t.steps.map((x, i) => `<li><span class="ck-no">${i}</span><b>${esc(TRAIN_STEPS[i])}</b><span>${esc(x)}</span></li>`).join('')}</ol>
+        </details>
       </div>`;
-    }).join('') + (hidden ? `<p class="hint">ネタバレ範囲の外の例が ${hidden} つあります（設定で範囲を広げると表示されます）。</p>` : '');
+  }
+  function renderTraining() {
+    [['#trainList', TRAINING], ['#raidTrainList', RAID_TRAINING]].forEach(([box, all]) => {
+      const list = all.filter((t) => MON[t.mon] && Math.max(MON[t.mon].sp, t.sp || 0) <= spoil());
+      const hidden = all.length - list.length;
+      $(box).innerHTML = list.map(trainCard).join('') + (hidden ? `<p class="hint">ネタバレ範囲の外の例が ${hidden} つあります（設定で範囲を広げると表示されます）。</p>` : '');
+    });
   }
 
   /* ---------- ダブルバトル ---------- */
@@ -1846,10 +1944,10 @@
   /* ---------- テラレイド ---------- */
   const raidState = { mult: 20, pct: 25 };
   function renderRaid() {
-    $('#raidHp').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>むずかしさ</th><th class="n">ボスのHP</th></tr></thead><tbody>${RAID_HP.map(([s, m]) => `<tr><td>${s}</td><td class="n"><b>ふつうの約${m}倍</b></td></tr>`).join('')}</tbody></table></div>`;
+    $('#raidHp').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>むずかしさ</th><th class="n">ボスのHP（目安）</th></tr></thead><tbody>${RAID_HP.map(([s, m]) => `<tr><td>${s}</td><td class="n"><b>ふつうの約${m}倍</b></td></tr>`).join('')}</tbody></table></div>`;
     const box = $('#raidCalc');
     box.innerHTML = `<div class="calc">
-      <p class="formula-head" style="margin:0">何回で倒せる？（バリアやおうえんを考えない目安）</p>
+      <p class="formula-head" style="margin:0">何回で倒せる？（HPの倍率は目安。バリアやおうえんは考えない）</p>
       <div class="calc-row"><label>むずかしさ</label><div class="seg" id="rcStar"></div><span></span></div>
       <div class="calc-row"><label for="rcPct">1回で</label><input type="range" id="rcPct" min="5" max="100" step="5"><output id="rcPctV"></output></div>
       <p class="hint" style="margin:0">「ふつうの相手（同じポケモン）なら、1回でHPの◯%を削れる攻撃」として考えます。</p>
@@ -2147,7 +2245,7 @@
   $('#recHeat').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-mode]');
     if (!b) return;
-    show('quiz');
+    go('quiz');
     startQuiz(b.dataset.mode);
   });
   $('#resetStats').addEventListener('click', () => {
@@ -2191,7 +2289,13 @@
   spoilRadios($('#spoilRadios'), 'sp');
   renderSpoilBar();
   renderDexTypes();
-  show(current);
+  {
+    // 再読み込みなら元の場所、# つきの URL ならその章、それ以外は前回の画面から始める
+    const st = history.state && VIEWS.includes(history.state.view) ? history.state : VIEW_OF(location.hash) || { view: current };
+    const first = Object.assign({}, st, { play: false });
+    history.replaceState(first, '');
+    restore(first);
+  }
   if (settings.spoil == null) openGate();
 
   // 開発用：node から問題の生成を確かめる（tools/check.js）
